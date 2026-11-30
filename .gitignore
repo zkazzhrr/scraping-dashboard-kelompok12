@@ -19,3 +19,7 @@ instance/
 playwright-report/
 test-results/
 *.png
+
+pw_x_profile/
+
+cookies_x.json
