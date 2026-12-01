@@ -176,11 +176,12 @@ def parse_reviews(
             m = re.search(r"(\d)", star.get("aria-label", ""))
             rating = int(m.group(1)) if m else None
 
-        # --- isi ulasan ---
+                # --- isi ulasan ---
         body = card.select_one(
             '[data-testid="contentContainer"], .ReviewText__content .Formatted, .ReviewText__content'
         )
         text = _clean_text(body.get_text(" ")) if body else ""
+        text = re.sub(r"\s*(Show more|\.\.\.more)\s*$", "", text, flags=re.I).strip()
         if not text:
             continue  # lewati rating tanpa teks
 

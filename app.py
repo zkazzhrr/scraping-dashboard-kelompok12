@@ -1,7 +1,8 @@
+import threading
 from functools import wraps
 import sqlite3
 from flask import Flask, flash, redirect, render_template_string, request, session, url_for
-from scraper import DB_PATH, init_db, run_scraper
+from scraper import DB_PATH, init_db, run as run_scraper
 
 app = Flask(__name__)
 app.secret_key = "ganti-dengan-secret-key-kelompok"
@@ -57,9 +58,14 @@ DASHBOARD_HTML = """
     .btn-primary { background: #1f6feb; color: #fff; }
     .btn-danger { background: #d9480f; color: #fff; }
     .summary { background: #fff; padding: 16px 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
-    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
-    th, td { padding: 12px; border-bottom: 1px solid #eee; text-align: left; font-size: 13px; vertical-align: top; }
+    table { width: 100%; table-layout: fixed; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    th, td { padding: 12px; border-bottom: 1px solid #eee; text-align: left; font-size: 13px; vertical-align: top; word-break: break-word; }
     th { background: #eef2f7; }
+    th:nth-child(1) { width: 60px; }
+    th:nth-child(2) { width: 110px; }
+    th:nth-child(3) { width: 170px; }
+    th:nth-child(5) { width: 105px; }
+    th:nth-child(6) { width: 70px; }
     .flash { background: #e7f5ff; color: #1864ab; padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; }
   </style>
 </head>
@@ -89,10 +95,10 @@ DASHBOARD_HTML = """
       <tr>
         <th>ID</th>
         <th>User ID</th>
+        <th>Buku</th>
         <th>Deskripsi / Konten</th>
-        <th>URL</th>
         <th>Tanggal</th>
-        <th>Sumber</th>
+        <th>Link</th>
       </tr>
     </thead>
     <tbody>
@@ -101,9 +107,9 @@ DASHBOARD_HTML = """
         <td>{{ r[0] }}</td>
         <td>{{ r[1] }}</td>
         <td>{{ r[2] }}</td>
-        <td><a href="{{ r[3] }}" target="_blank">{{ r[3] }}</a></td>
+        <td>{{ r[3] }}</td>
         <td>{{ r[4] }}</td>
-        <td>{{ r[5] }}</td>
+        <td><a href="{{ r[5] }}" target="_blank">Lihat</a></td>
       </tr>
       {% else %}
       <tr><td colspan="6">Belum ada data di database. Klik "Jalankan Scraping".</td></tr>
@@ -150,19 +156,27 @@ def dashboard():
   conn = sqlite3.connect(DB_PATH)
   cursor = conn.cursor()
   cursor.execute(
-      "SELECT id, user_id, description, url, scraped_date, source FROM"
-      " scraped_items ORDER BY id DESC"
+      "SELECT id, user_id, book_title, description, review_date, review_url"
+      " FROM scraped_items ORDER BY id DESC"
   )
   rows = cursor.fetchall()
   conn.close()
   return render_template_string(DASHBOARD_HTML, rows=rows)
 
 
+scrape_thread = None
+
+
 @app.route("/scrape", methods=["POST"])
 @login_required
 def trigger_scrape():
-  run_scraper()
-  flash("Proses scraping selesai dan data berhasil diperbarui.")
+  global scrape_thread
+  if scrape_thread and scrape_thread.is_alive():
+    flash("Scraping masih berjalan, tunggu sampai selesai.")
+  else:
+    scrape_thread = threading.Thread(target=run_scraper, daemon=True)
+    scrape_thread.start()
+    flash("Scraping dimulai di latar belakang (sekitar 20-30 menit). Refresh halaman ini nanti untuk melihat data terbaru.")
   return redirect(url_for("dashboard"))
 
 

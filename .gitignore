@@ -2,3 +2,4 @@ browser_profile/
 x_browser_profile/
 __pycache__/
 debug.png
+data_backup.db
