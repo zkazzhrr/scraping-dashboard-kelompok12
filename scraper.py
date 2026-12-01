@@ -18,7 +18,7 @@ CSV_PATH = str(BASE_DIR / "goodreads_reviews.csv")
 PROFILE_DIR = str(BASE_DIR / "browser_profile")  # profil browser (login tersimpan di sini)
 
 REVIEWS_PER_BOOK = 300
-JUMLAH_BUKU = 10  # ubah jadi 1 kalau mau tes cepat dengan satu buku
+JUMLAH_BUKU = 30  
 
 TARGET_BOOKS =[
     "https://www.goodreads.com/book/show/170448.Animal_Farm",
@@ -31,6 +31,26 @@ TARGET_BOOKS =[
     "https://www.goodreads.com/book/show/39939417-five-feet-apart",
     "https://www.goodreads.com/book/show/32307358-origin",
     "https://www.goodreads.com/book/show/18667307-tokyo-ghoul-tome-1",
+    "https://www.goodreads.com/book/show/1381.The_Odyssey",
+    "https://www.goodreads.com/book/show/5907.The_Hobbit_or_There_and_Back_Again",
+    "https://www.goodreads.com/book/show/62627512-it-ends-with-us",
+    "https://www.goodreads.com/book/show/60556912-the-housemaid",
+    "https://www.goodreads.com/book/show/33.The_Lord_of_the_Rings",
+    "https://www.goodreads.com/book/show/61439040-1984",
+    "https://www.goodreads.com/book/show/18144590-the-alchemist",
+    "https://www.goodreads.com/book/show/16299.And_Then_There_Were_None",
+    "https://www.goodreads.com/book/show/19288043-gone-girl",
+    "https://www.goodreads.com/book/show/2429135.The_Girl_With_the_Dragon_Tattoo",
+    "https://www.goodreads.com/book/show/40121378-atomic-habits",
+    "https://www.goodreads.com/book/show/69571.Rich_Dad_Poor_Dad",
+    "https://www.goodreads.com/book/show/36809135-where-the-crawdads-sing",
+    "https://www.goodreads.com/book/show/194020321-home-is-where-the-bodies-are",
+    "https://www.goodreads.com/book/show/61431922-fourth-wing",
+    "https://www.goodreads.com/book/show/31125554-the-fourth-monkey",
+    "https://www.goodreads.com/book/show/21853621-the-nightingale",
+    "https://www.goodreads.com/book/show/41865.Twilight",
+    "https://www.goodreads.com/book/show/129915654-pride-and-prejudice",
+    "https://www.goodreads.com/book/show/6867.Atonement"
 ]
 
 
