@@ -1,25 +1,4 @@
-# Byte-compiled / optimized / DLL files
+browser_profile/
+x_browser_profile/
 __pycache__/
-*.py[cod]
-*$py.class
-
-# Virtual environments
-venv/
-.venv/
-env/
-ENV/
-
-# Flask & local secrets/storage
-instance/
-.env
-*.sqlite
-*.sqlite3
-
-# Playwright / browser cache & screenshots
-playwright-report/
-test-results/
-*.png
-
-pw_x_profile/
-
-cookies_x.json
+debug.png
