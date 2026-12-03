@@ -4,6 +4,7 @@ import csv
 import random
 import re
 import sqlite3
+import threading
 import time
 from typing import Any
 from urllib.parse import urljoin
@@ -18,9 +19,10 @@ CSV_PATH = str(BASE_DIR / "goodreads_reviews.csv")
 PROFILE_DIR = str(BASE_DIR / "browser_profile")  # profil browser (login tersimpan di sini)
 
 REVIEWS_PER_BOOK = 300
-JUMLAH_BUKU = 30  
+JUMLAH_BUKU = 30
+_SCRAPE_LOCK = threading.Lock()
 
-TARGET_BOOKS =[
+TARGET_BOOKS = [
     "https://www.goodreads.com/book/show/170448.Animal_Farm",
     "https://www.goodreads.com/book/show/157993.The_Little_Prince",
     "https://www.goodreads.com/book/show/13335037-divergent",
@@ -50,7 +52,7 @@ TARGET_BOOKS =[
     "https://www.goodreads.com/book/show/21853621-the-nightingale",
     "https://www.goodreads.com/book/show/41865.Twilight",
     "https://www.goodreads.com/book/show/129915654-pride-and-prejudice",
-    "https://www.goodreads.com/book/show/6867.Atonement"
+    "https://www.goodreads.com/book/show/6867.Atonement",
 ]
 
 
@@ -121,6 +123,78 @@ def export_csv(db_path: str = DB_PATH, csv_path: str = CSV_PATH) -> None:
     print(f"[Export] CSV tersimpan di {csv_path}")
 
 
+# ============================== RESOLVE TARGETS ==============================
+def _slug_from_url(url: str) -> str:
+    m = re.search(r"/book/show/\d+[.-](.+)$", url.strip())
+    if not m:
+        return ""
+    return re.sub(r"[^a-z0-9]+", " ", m.group(1).lower()).strip()
+
+
+def resolve_book_urls(selected_items: list[str] | None, db_path: str = DB_PATH) -> list[str]:
+    """Mengubah input pilihan dari app.py (bisa berupa judul buku atau URL) menjadi list URL valid."""
+    if not selected_items:
+        return list(TARGET_BOOKS)
+
+    title_to_url: dict[str, str] = {}
+    if Path(db_path).exists():
+        conn = sqlite3.connect(db_path)
+        try:
+            rows = conn.execute(
+                """
+                SELECT DISTINCT TRIM(book_title), TRIM(book_url)
+                FROM scraped_items
+                WHERE book_title IS NOT NULL AND TRIM(book_title) != ''
+                  AND book_url IS NOT NULL AND TRIM(book_url) != ''
+                """
+            ).fetchall()
+            for t, u in rows:
+                title_to_url[t.lower()] = u
+        except sqlite3.Error:
+            pass
+        finally:
+            conn.close()
+
+    resolved: list[str] = []
+    seen: set[str] = set()
+
+    for raw in selected_items:
+        item = (raw or "").strip()
+        if not item:
+            continue
+
+        if item.startswith("http://") or item.startswith("https://"):
+            if item not in seen:
+                seen.add(item)
+                resolved.append(item)
+            continue
+
+        key = item.lower()
+        matched_url = title_to_url.get(key)
+
+        if not matched_url:
+            for t_lower, u in title_to_url.items():
+                if key in t_lower or t_lower in key:
+                    matched_url = u
+                    break
+
+        if not matched_url:
+            norm_query = re.sub(r"[^a-z0-9]+", " ", key).strip()
+            for u in TARGET_BOOKS:
+                slug = _slug_from_url(u)
+                if norm_query and (norm_query in slug or slug in norm_query):
+                    matched_url = u
+                    break
+
+        if matched_url and matched_url not in seen:
+            seen.add(matched_url)
+            resolved.append(matched_url)
+        else:
+            print(f"[Warning] URL untuk '{item}' tidak ditemukan, dilewati.")
+
+    return resolved
+
+
 # ============================== PARSING ==============================
 def _clean_text(text: str) -> str:
     return re.sub(r"\s+", " ", (text or "")).strip()
@@ -176,14 +250,14 @@ def parse_reviews(
             m = re.search(r"(\d)", star.get("aria-label", ""))
             rating = int(m.group(1)) if m else None
 
-                # --- isi ulasan ---
+        # --- isi ulasan ---
         body = card.select_one(
             '[data-testid="contentContainer"], .ReviewText__content .Formatted, .ReviewText__content'
         )
         text = _clean_text(body.get_text(" ")) if body else ""
         text = re.sub(r"\s*(Show more|\.\.\.more)\s*$", "", text, flags=re.I).strip()
-        if not text:
-            continue  # lewati rating tanpa teks
+        if len(text) < 5:
+            continue
 
         seen.add(review_id)
         records.append({
@@ -210,6 +284,26 @@ def close_popups(page) -> None:
         close_btn = page.locator("button[aria-label='Close']")
         if close_btn.count() > 0 and close_btn.first.is_visible():
             close_btn.first.click(timeout=2000)
+    except Exception:
+        pass
+
+
+def expand_visible_reviews(page, max_clicks: int = 25) -> None:
+    """Klik tombol 'Show more' pada ulasan panjang agar teks tidak terpotong."""
+    try:
+        buttons = page.locator("article.ReviewCard button").filter(
+            has_text=re.compile(r"^\s*(show more|\.\.\.more)\s*$", re.I)
+        )
+        total = min(buttons.count(), max_clicks)
+        for i in range(total):
+            btn = buttons.nth(i)
+            if btn.is_visible():
+                try:
+                    btn.click(timeout=1200)
+                except Exception:
+                    pass
+        if total > 0:
+            page.wait_for_timeout(400)
     except Exception:
         pass
 
@@ -249,7 +343,6 @@ def open_reviews_page(page, book_url: str) -> str | None:
         except Exception:
             pass
 
-    # pastikan benar-benar sudah di halaman ulasan; kalau belum, buka langsung
     if "/reviews" not in page.url:
         if not book_id:
             raise RuntimeError("Gagal masuk ke halaman ulasan")
@@ -278,6 +371,7 @@ def scrape_single_book(page, book_url: str, limit: int) -> list[dict[str, Any]]:
         try:
             page.wait_for_selector("article.ReviewCard", timeout=30000)
             close_popups(page)
+            expand_visible_reviews(page)
 
             rows = parse_reviews(page.content(), book_url, 10**6, book_title=title)
             new = 0
@@ -304,7 +398,6 @@ def scrape_single_book(page, book_url: str, limit: int) -> list[dict[str, Any]]:
             btn.last.scroll_into_view_if_needed()
             btn.last.click(timeout=5000)
 
-            # tunggu isi berganti (ulasan pertama beda) ATAU kartu bertambah
             page.wait_for_function(
                 """([prev, n]) => {
                     const cs = document.querySelectorAll('article.ReviewCard');
@@ -326,45 +419,56 @@ def scrape_single_book(page, book_url: str, limit: int) -> list[dict[str, Any]]:
 
 # ================================ MAIN ================================
 def run(book_urls: list[str] | None = None, per_book: int = REVIEWS_PER_BOOK) -> None:
-    init_db()
-    urls = (book_urls or TARGET_BOOKS)[:JUMLAH_BUKU]
+    if not _SCRAPE_LOCK.acquire(blocking=False):
+        print("[Info] Proses scraping sudah berjalan.")
+        return
 
-    with sync_playwright() as p:
-        # Profil browser disimpan, jadi login cukup sekali
-        context = p.chromium.launch_persistent_context(
-            user_data_dir=PROFILE_DIR,
-            headless=False,
-            locale="en-US",
-            viewport={"width": 1366, "height": 900},
-        )
-        page = context.pages[0] if context.pages else context.new_page()
+    try:
+        init_db()
+        urls = resolve_book_urls(book_urls)[:JUMLAH_BUKU]
+        if not urls:
+            print("[Info] Tidak ada buku valid untuk di-scrape.")
+            return
 
+        with sync_playwright() as p:
+            context = p.chromium.launch_persistent_context(
+                user_data_dir=PROFILE_DIR,
+                headless=False,
+                locale="en-US",
+                viewport={"width": 1366, "height": 900},
+            )
+            page = context.pages[0] if context.pages else context.new_page()
 
-        for idx, url in enumerate(urls, start=1):
-            have = count_for_book(url)
-            if have >= per_book:
-                print(f"[Buku {idx}/{len(urls)}] sudah {have}/{per_book}, dilewati.")
-                continue
-
-            print(f"[Buku {idx}/{len(urls)}] {url}")
             try:
-                rows = scrape_single_book(page, url, limit=per_book)
-                saved = save_records(rows)
-                print(f"   -> Tersimpan {saved} baru | total buku ini: {count_for_book(url)}/{per_book}")
-            except Exception as exc:
-                print(f"   -> GAGAL: {exc}")
+                for idx, url in enumerate(urls, start=1):
+                    have = count_for_book(url)
+                    if have >= per_book:
+                        print(f"[Buku {idx}/{len(urls)}] sudah {have}/{per_book}, dilewati.")
+                        continue
 
-            if idx < len(urls):
-                delay = random.uniform(8, 15)
-                print(f"   -> Jeda {delay:.1f} detik...")
-                time.sleep(delay)
+                    print(f"[Buku {idx}/{len(urls)}] {url}")
+                    try:
+                        rows = scrape_single_book(page, url, limit=per_book)
+                        saved = save_records(rows)
+                        print(
+                            f"   -> Tersimpan {saved} baru | total buku ini: {count_for_book(url)}/{per_book}"
+                        )
+                    except Exception as exc:
+                        print(f"   -> GAGAL: {exc}")
 
-        context.close()
+                    if idx < len(urls):
+                        delay = random.uniform(8, 15)
+                        print(f"   -> Jeda {delay:.1f} detik...")
+                        time.sleep(delay)
+            finally:
+                context.close()
 
-    export_csv()
-    print("\n[Selesai] Ringkasan per buku:")
-    for u in urls:
-        print(f"   {count_for_book(u):>3}/{per_book}  {u}")
+        export_csv()
+        print("\n[Selesai] Ringkasan per buku:")
+        for u in urls:
+            print(f"   {count_for_book(u):>3}/{per_book}  {u}")
+    finally:
+        _SCRAPE_LOCK.release()
 
 
 if __name__ == "__main__":
