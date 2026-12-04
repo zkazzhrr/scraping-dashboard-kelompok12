@@ -3,3 +3,8 @@ x_browser_profile/
 __pycache__/
 debug.png
 data_backup.db
+v2/
+users.db
+goodreads_reviews.csv
+__pycache__/
+*.pyc
