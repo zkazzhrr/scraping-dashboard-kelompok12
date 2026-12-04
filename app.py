@@ -9,7 +9,7 @@ from pathlib import Path
 from flask import Flask, flash, redirect, render_template_string, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from scraper import DB_PATH, init_db
+from scraper import DB_PATH, init_db, run as run_scraper
 
 BASE_DIR = Path(__file__).resolve().parent
 USERS_DB_PATH = str(BASE_DIR / "users.db")  # akun pengguna dipisah dari data.db
@@ -265,6 +265,56 @@ button:hover { background: #d0f3ef; transform: translateY(-2px); }
 .alt a:hover { text-decoration: underline; }
 .footer { text-align: center; color: #aebdd8; font-size: 12px; margin-top: 22px; }
 @media(max-width: 750px) { .login-container { grid-template-columns: 1fr; } .welcome { padding: 35px 25px; } .illustration { max-width: 260px; } .login-form { padding: 40px 28px; } }
+
+/* PENYESUAIAN WARNA LOGIN AGAR SERAGAM DENGAN DASHBOARD */
+.login-form {
+    background: linear-gradient(180deg, #E9DDFF, #DCEBFF) !important;
+    color: #493D70 !important;
+}
+
+.login-form .hello {
+    color: #8060D8 !important;
+}
+
+.login-form h2 {
+    color: #493D70 !important;
+}
+
+.login-form .subtitle {
+    color: #8276A8 !important;
+}
+
+.login-form label {
+    color: #62558C !important;
+}
+
+.login-form input {
+    background: #FAF8FF !important;
+    color: #493D70 !important;
+    border: 1.5px solid #D8C8F5 !important;
+}
+
+.login-form input::placeholder {
+    color: #9B91B5 !important;
+}
+
+.login-form button {
+    background: #A98AFF !important;
+    color: #FFFFFF !important;
+}
+
+.login-form button:hover {
+    background: #9577EA !important;
+}
+
+.login-form .alt {
+    color: #8276A8 !important;
+}
+
+.login-form .alt a {
+    color: #8060D8 !important;
+}
+
 </style>
 </head>
 <body>
@@ -356,56 +406,266 @@ SCRAPING_HTML = """
 <title>DataInsight - Tools Scraping</title>
 <style>
 * { box-sizing: border-box; }
-body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #0b1020; color: #f1f3f9; }
-.sidebar { position: fixed; top: 0; left: 0; width: 260px; height: 100vh; padding: 34px 24px; background: #111b32; border-right: 1px solid #293653; display: flex; flex-direction: column; }
-.logo { font-size: 26px; font-weight: 800; letter-spacing: 1px; color: #a98aff; margin-bottom: 48px; }
-.menu-title { color: #8297bd; font-size: 12px; letter-spacing: 2.5px; margin-bottom: 14px; }
-.menu { display: block; padding: 14px 16px; margin-bottom: 10px; border-radius: 12px; color: #c4d3ed; text-decoration: none; font-size: 15px; transition: .2s; }
-.menu:hover, .menu.active { background: #30274f; color: #c5aaff; }
-.account-title { color: #8297bd; font-size: 12px; letter-spacing: 2.5px; margin-top: 28px; margin-bottom: 12px; }
-.whoami { padding: 0 16px 12px; color: #91a9d1; font-size: 13px; line-height: 1.5; }
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #F5F0FF 0%, #EEF5FF 50%, #FFFFFF 100%);
+    color: #493D70;
+}
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 260px;
+    height: 100vh;
+    padding: 34px 24px;
+    background: linear-gradient(180deg, #E9DDFF 0%, #DCEBFF 100%);
+    color: #49456B;
+    border-right: 1px solid #DED7F3;
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #62558C;
+    margin-bottom: 48px;
+}
+
+.menu-title {
+    color: #8276A8;
+    font-size: 12px;
+    letter-spacing: 2.5px;
+    margin-bottom: 14px;
+}
+
+.menu {
+    display: block;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    color: #493D70;
+    text-decoration: none;
+}
+
+.menu:hover, .menu.active {
+    background: #D8C8F5;
+    color: #493D70;
+}
+
+.account-title {
+    color: #8276A8;
+    font-size: 12px;
+    letter-spacing: 2.5px;
+    margin-top: 28px;
+    margin-bottom: 12px;
+}
+
+.whoami {
+    padding: 0 16px 12px;
+    color: #62558C;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.whoami b {
+    color: #493D70;
+    font-size: 15px;
+}
+
+.logout {
+    color: #B85A78;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding-top: 20px;
+    border-top: 1px solid #DED7F3;
+    color: #8276A8;
+}
 .whoami b { color: #c5aaff; font-size: 15px; }
 .logout { color: #ff9caa; }
 .sidebar-footer { margin-top: auto; padding-top: 20px; border-top: 1px solid #293653; color: #91a9d1; font-size: 13px; line-height: 1.7; }
 
 .main { margin-left: 260px; padding: 36px 40px; min-height: 100vh; }
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
-.topbar h1 { margin: 0; font-size: 28px; color: #fff; }
+.topbar h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
+    color: #493D70;
+}
 .topbar p { margin: 6px 0 0; color: #91a1bf; font-size: 14px; }
 .btn { padding: 11px 16px; border: none; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
 .btn-primary { background: #8060d8; color: #fff; }
 .btn-primary:hover { background: #9577ea; }
-.btn-ghost { background: #19233a; color: #c4d3ed; border: 1px solid #2d3a57; }
-.btn-ghost:hover { border-color: #a98aff; color: #fff; }
+.btn-ghost {
+    background: #F0E8FF;
+    color: #654A9B;
+    border: 1px solid #D8C8F5;
+    border-radius: 10px;
+    padding: 11px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-ghost:hover {
+    background: #E5D8FF;
+    color: #493D70;
+    border-color: #B99AFF;
+}
 .btn-danger { background: #a94461; color: #fff; }
 .flash { padding: 13px 18px; margin-bottom: 18px; background: #202d49; border: 1px solid #39496b; color: #c9baff; border-radius: 10px; }
 
 .category-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
-.pill { padding: 8px 16px; border-radius: 999px; border: 1px solid #2d3a57; background: #141e35; color: #c4d3ed; font-size: 13px; font-weight: 600; cursor: pointer; transition: .15s; }
-.pill:hover { border-color: #a98aff; color: #fff; }
-.pill.active { background: #a98aff; color: #0b1020; border-color: #a98aff; }
+.pill {
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid #D8C8F5;
+    background: #E9DDFF;
+    color: #493D70;
+    font-weight: 600;
+    cursor: pointer;
+}
 
-.toolbar { background: #19233a; border: 1px solid #2d3a57; border-radius: 14px; padding: 16px 18px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+.pill:hover {
+    background: #D8C8F5;
+    color: #493D70;
+}
+
+.pill.active {
+    background: #A98AFF;
+    color: #FFFFFF;
+    border-color: #A98AFF;
+}
+
+.toolbar {
+    background: #FFFFFF;
+    border: 1px solid #E3D7F5;
+    border-radius: 14px;
+    padding: 20px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    box-shadow: 0 4px 15px rgba(73, 61, 112, 0.06);
+}
 .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; flex: 1; }
-.input-ctrl, .select-ctrl { padding: 10px 13px; border-radius: 10px; border: 1px solid #39496b; background: #101a30; color: #fff; font-size: 13px; outline: none; }
+.input-ctrl, .select-ctrl {
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid #D8C8F5;
+    background: #FAF8FF;
+    color: #493D70;
+    font-size: 14px;
+}
+
+.input-ctrl::placeholder {
+    color: #9B91B5;
+}
 .input-ctrl { min-width: 220px; }
 .input-ctrl:focus, .select-ctrl:focus { border-color: #a98aff; }
 .selection-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .selected-count { font-size: 13px; color: #c5aaff; font-weight: 600; }
 
-.book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 18px; }
-.book-card { position: relative; background: #19233a; border: 1px solid #2d3a57; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; transition: .18s; }
-.book-card:hover { transform: translateY(-3px); border-color: #6f56c4; }
-.book-card.selected { border-color: #a98aff; box-shadow: 0 0 0 2px rgba(169, 138, 255, .28); }
-.cover-wrap { position: relative; aspect-ratio: 3 / 4; background: #101a30; overflow: hidden; }
-.cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.check-box { position: absolute; top: 10px; right: 10px; z-index: 2; width: 20px; height: 20px; accent-color: #a98aff; cursor: pointer; }
-.rating-tag { position: absolute; left: 10px; bottom: 10px; background: rgba(11, 16, 32, .85); color: #ffd479; font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 8px; }
-.book-body { padding: 12px 13px 14px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
-.book-title { font-size: 14px; font-weight: 700; color: #fff; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.book-author { font-size: 12px; color: #9fb0cf; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.book-meta { font-size: 11px; color: #8297bd; }
-.book-genre { margin-top: auto; padding-top: 4px; font-size: 11px; color: #c5aaff; }
+.book-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+    gap: 18px;
+}
+
+.book-card {
+    position: relative;
+    background: #FFFFFF;
+    border: 1px solid #E3D7F5;
+    border-radius: 14px;
+    overflow: hidden;
+    color: #493D70;
+    box-shadow: 0 4px 12px rgba(73, 61, 112, 0.06);
+}
+
+.book-card:hover {
+    transform: translateY(-3px);
+    border-color: #B99AFF;
+}
+
+.book-card.selected {
+    border-color: #A98AFF;
+    box-shadow: 0 0 0 2px rgba(169, 138, 255, 0.28);
+}
+
+.cover-wrap {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    background: #F3EEFF;
+    overflow: hidden;
+}
+
+.cover-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.check-box {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+    width: 20px;
+    height: 20px;
+    accent-color: #A98AFF;
+}
+
+.rating-tag {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    background: #F0E8FF;
+    color: #7655B5;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 8px;
+}
+
+.book-body {
+    padding: 12px 13px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+    background: #FFFFFF;
+}
+
+.book-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #493D70;
+    line-height: 1.35;
+}
+
+.book-author {
+    font-size: 12px;
+    color: #766B91;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.book-meta {
+    font-size: 11px;
+    color: #8276A8;
+}
+
+.book-genre {
+    margin-top: auto;
+    padding-top: 4px;
+    font-size: 11px;
+    color: #8B68D1;
+}
 
 @media (max-width: 850px) {
   .sidebar { position: relative; width: 100%; height: auto; }
@@ -602,6 +862,7 @@ function updateSelectedCount() {
 # TEMPLATE DASHBOARD
 # =========================
 DASHBOARD_HTML = """
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -610,21 +871,79 @@ DASHBOARD_HTML = """
 <title>DataInsight - Dashboard</title>
 <style>
 * { box-sizing: border-box; }
-body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #0b1020; color: #f1f3f9; }
-.sidebar { position: fixed; top: 0; left: 0; width: 260px; height: 100vh; padding: 34px 24px; background: #111b32; border-right: 1px solid #293653; display: flex; flex-direction: column; }
-.logo { font-size: 26px; font-weight: 800; letter-spacing: 1px; color: #a98aff; margin-bottom: 48px; }
-.menu-title { color: #8297bd; font-size: 12px; letter-spacing: 2.5px; margin-bottom: 14px; }
-.menu { display: block; padding: 14px 16px; margin-bottom: 10px; border-radius: 12px; color: #c4d3ed; text-decoration: none; font-size: 15px; transition: .2s; }
-.menu:hover, .menu.active { background: #30274f; color: #c5aaff; }
-.account-title { color: #8297bd; font-size: 12px; letter-spacing: 2.5px; margin-top: 28px; margin-bottom: 12px; }
-.whoami { padding: 0 16px 12px; color: #91a9d1; font-size: 13px; line-height: 1.5; }
-.whoami b { color: #c5aaff; font-size: 15px; }
-.logout { color: #ff9caa; }
-.sidebar-footer { margin-top: auto; padding-top: 20px; border-top: 1px solid #293653; color: #91a9d1; font-size: 13px; line-height: 1.7; }
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(180deg, #E9DDFF 0%, #DCEBFF 100%);
+    color: #49456B;
+}
+
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 260px;
+    height: 100vh;
+    padding: 34px 24px;
+    background: linear-gradient(180deg, #E9DDFF 0%, #DCEBFF 100%);
+    color: #49456B;
+    border-right: 1px solid #DED7F3;
+}
+.logo { font-size: 26px; font-weight: 800; letter-spacing: 1px; color: #62558C; margin-bottom: 48px; }
+.menu-title { color: #8276A8; font-size: 12px; letter-spacing: 2.5px; margin-bottom: 14px; }
+.menu { display: block; padding: 14px 16px; margin-bottom: 10px; border-radius: 12px; color: #514875; text-decoration: none; font-size: 15px; transition: .2s; }
+.menu:hover, .menu.active {
+    background: #D8C8F5;
+    color: #493D70;
+}
+
+.account-title {
+    color: #8276A8;
+    font-size: 12px;
+    letter-spacing: 2.5px;
+    margin-top: 28px;
+}
+
+.whoami {
+    padding: 0 16px 12px;
+    color: #62558C;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.whoami b {
+    color: #493D70;
+    font-size: 15px;
+}
+
+.logout {
+    color: #B56B91;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding-top: 20px;
+    border-top: 1px solid #D8CDEB;
+    color: #8276A8;
+}
+
 .main { margin-left: 260px; padding: 36px 40px; min-height: 100vh; }
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 30px; flex-wrap: wrap; }
-.heading h1 { font-size: 28px; margin: 0; color: #ffffff; }
-.heading p { color: #91a1bf; margin: 8px 0 0; font-size: 14px; }
+
+.heading h1 {
+    font-size: 28px;
+    margin: 0;
+    color: #493D70;
+}
+
+.heading p {
+    color: #8276A8;
+    margin: 8px 0 0;
+    font-size: 14px;
+}
+
 .actions { display: flex; gap: 12px; align-items: center; }
 .btn { padding: 11px 18px; border: none; border-radius: 9px; text-decoration: none; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-block; }
 .btn-primary { background: #8060d8; color: white; }
@@ -634,39 +953,136 @@ body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #0b102
 .btn-danger { background: #a94461; color: white; }
 .flash { padding: 14px 18px; margin-bottom: 20px; background: #202d49; border: 1px solid #39496b; color: #c9baff; border-radius: 10px; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 28px; }
-.stat-card { padding: 24px; background: #19233a; border: 1px solid #2d3a57; border-radius: 16px; }
-.stat-card .number { font-size: 32px; font-weight: 750; color: #ffffff; margin-bottom: 6px; }
-.stat-card .label { color: #b49bff; font-size: 14px; }
-.data-card { background: #19233a; border: 1px solid #2d3a57; border-radius: 16px; overflow: hidden; }
+.stat-card {
+    padding: 24px;
+    background: linear-gradient(135deg, #F0E9FF, #FFFFFF);
+    border: 1px solid #DED2F5;
+    border-radius: 22px;
+    box-shadow: 0 5px 15px rgba(120, 95, 160, 0.08);
+}
+
+.stat-card .number {
+    font-size: 32px;
+    font-weight: 750;
+    color: #62558C;
+    margin-bottom: 6px;
+}
+
+.stat-card .label {
+    color: #8276A8;
+    font-size: 14px;
+}
+.data-card {
+    background: #FFFFFF;
+    border: 1px solid #DED2F5;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(120, 95, 160, 0.08);
+}
 .data-header { padding: 22px 26px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; border-bottom: 1px solid #2d3a57; }
-.data-header h2 { font-size: 20px; margin: 0; color: #ffffff; }
+.data-header h2 {
+    font-size: 20px;
+    margin: 0;
+    color: #493D70;
+}
 .filter-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.search, .filter-select { padding: 11px 14px; border-radius: 10px; border: 1px solid #39496b; background: #101a30; color: white; outline: none; font-size: 13px; }
-.search { width: 250px; max-width: 100%; }
+.search, .filter-select {
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid #DED2F5;
+    background: #FAF8FF;
+    color: #493D70;
+}
 .filter-select { min-width: 155px; }
 .search:focus, .filter-select:focus { border-color: #a98aff; }
 .meta-sub { font-size: 12px; color: #91a9d1; margin-top: 4px; }
-.genre-badge { display: inline-block; margin-top: 5px; padding: 3px 8px; border-radius: 6px; background: #232f4d; color: #c5aaff; font-size: 11px; }
+.genre-badge {
+    display: inline-block;
+    margin-top: 5px;
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: #E9DDFF;
+    color: #62558C;
+    border: 1px solid #D8C8F5;
+    font-size: 12px;
+    font-weight: 600;
+}
 .table-wrapper { width: 100%; overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; min-width: 900px; table-layout: fixed; }
-th { background: #222d46; color: #c3aaff; font-size: 14px; font-weight: 650; text-align: left; padding: 16px; }
-td { padding: 16px; border-bottom: 1px solid #2d3a57; color: #bdc9df; font-size: 14px; vertical-align: top; line-height: 1.65; overflow-wrap: anywhere; }
-tbody tr:hover { background: #202c45; }
+th {
+    background: #E9DDFF;
+    color: #493D70;
+    font-size: 14px;
+    font-weight: 650;
+    text-align: left;
+    padding: 16px;
+}
+
+td {
+    padding: 16px;
+    border-bottom: 1px solid #EDE6F7;
+    color: #62558C;
+    font-size: 14px;
+    vertical-align: top;
+}
+
+tbody tr:hover {
+    background: #F8F4FF;
+}
 th:nth-child(1) { width: 65px; }
 th:nth-child(2) { width: 105px; }
 th:nth-child(3) { width: 220px; }
 th:nth-child(4) { width: auto; }
 th:nth-child(5) { width: 135px; }
 th:nth-child(6) { width: 70px; }
-.description { color: #bdc9df; line-height: 1.7; overflow-wrap: anywhere; }
-.description details { margin-top: 8px; }
-.description summary { display: inline-block; cursor: pointer; color: #b49aff; font-size: 13px; font-weight: 650; list-style: none; }
-.description summary::-webkit-details-marker { display: none; }
-.description summary:hover { color: #d7c9ff; }
-.description details[open] summary { margin-bottom: 8px; }
-.full-text { white-space: pre-wrap; overflow-wrap: anywhere; color: #d1daec; }
-.link { color: #b69aff; font-weight: 600; text-decoration: none; }
-.link:hover { color: #e0d4ff; text-decoration: underline; }
+
+.description {
+    color: #62558C;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.description details {
+    margin-top: 8px;
+}
+
+.description summary {
+    display: inline-block;
+    cursor: pointer;
+    color: #8060D8;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.description summary::-webkit-details-marker {
+    display: none;
+}
+
+.description summary:hover {
+    color: #62558C;
+}
+
+.description details[open] summary {
+    margin-bottom: 8px;
+}
+
+.full-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: #62558C;
+}
+
+.link {
+    color: #8060D8;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.link:hover {
+    color: #62558C;
+    text-decoration: underline;
+}
+
 .empty { text-align: center; padding: 35px; color: #9baac5; }
 @media (max-width: 900px) {
     .sidebar { position: relative; width: 100%; height: auto; }
@@ -738,8 +1154,26 @@ th:nth-child(6) { width: 70px; }
     </section>
 
     <section class="data-card" id="ulasan">
+        {% if focused_books %}
+<div style="background:#eee8ff; border:1px solid #d8c9ff; color:#49357c; padding:14px 18px; border-radius:12px; margin-bottom:18px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+    <div>
+        <strong>Filter Buku Aktif</strong>
+        <div style="font-size:13px; margin-top:5px;">
+            Menampilkan hasil untuk {{ focused_books|length }} buku terpilih.
+        </div>
+    </div>
+    <a href="{{ url_for('dashboard', all=1) }}"
+       style="background:#805ad5; color:white; padding:9px 15px; border-radius:8px; text-decoration:none; font-weight:600;">
+        Tampilkan Semua
+    </a>
+</div>
+{% endif %}
         <div class="data-header">
             <h2>Data Hasil Scraping</h2>
+            <a href="{{ url_for('export_csv_dashboard') }}"
+   style="display:inline-block; padding:10px 18px; background:#8b6ce3; color:white; text-decoration:none; border-radius:10px; font-weight:600; margin:10px 0;">
+    ↓ Export CSV
+</a>
             <div class="filter-controls">
                 <select class="filter-select" id="genreFilter" onchange="filterTable()">
                     <option value="">Semua Genre</option>
@@ -874,26 +1308,145 @@ KATALOG_HTML = """
 <title>DataInsight - Katalog &amp; Log</title>
 <style>
 * { box-sizing: border-box; }
-body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #0b1020; color: #f1f3f9; }
-.sidebar { position: fixed; top: 0; left: 0; width: 260px; height: 100vh; padding: 34px 24px; background: #111b32; border-right: 1px solid #293653; display: flex; flex-direction: column; }
-.logo { font-size: 26px; font-weight: 800; letter-spacing: 1px; color: #a98aff; margin-bottom: 48px; }
-.menu-title { color: #8297bd; font-size: 12px; letter-spacing: 2.5px; margin-bottom: 14px; }
-.menu { display: block; padding: 14px 16px; margin-bottom: 10px; border-radius: 12px; color: #c4d3ed; text-decoration: none; font-size: 15px; transition: .2s; }
-.menu:hover, .menu.active { background: #30274f; color: #c5aaff; }
-.account-title { color: #8297bd; font-size: 12px; letter-spacing: 2.5px; margin-top: 28px; margin-bottom: 12px; }
-.whoami { padding: 0 16px 12px; color: #91a9d1; font-size: 13px; line-height: 1.5; }
-.whoami b { color: #c5aaff; font-size: 15px; }
-.logout { color: #ff9caa; }
-.sidebar-footer { margin-top: auto; padding-top: 20px; border-top: 1px solid #293653; color: #91a9d1; font-size: 13px; line-height: 1.7; }
-.main { margin-left: 260px; padding: 36px 40px; min-height: 100vh; }
-.topbar h1 { margin: 0; font-size: 28px; color: #fff; }
-.topbar p { margin: 8px 0 24px; color: #91a1bf; font-size: 14px; }
-.card { background: #19233a; border: 1px solid #2d3a57; border-radius: 16px; padding: 22px 24px; margin-bottom: 20px; }
-.card h2 { margin: 0 0 10px; font-size: 19px; color: #fff; }
-.muted { color: #9fb0cf; font-size: 14px; line-height: 1.65; }
-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-th, td { text-align: left; padding: 13px 12px; border-bottom: 1px solid #2d3a57; font-size: 14px; color: #c8d4ea; }
-th { color: #c3aaff; background: #222d46; }
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #F5F0FF;
+    color: #493D70;
+}
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 260px;
+    height: 100vh;
+    padding: 34px 24px;
+    background: linear-gradient(180deg, #E9DDFF 0%, #DCEBFF 100%);
+    color: #493D70;
+    border-right: 1px solid #DED7F3;
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #8060D8;
+    margin-bottom: 48px;
+}
+
+.menu-title {
+    color: #8276A8;
+    font-size: 12px;
+    letter-spacing: 2.5px;
+    margin-bottom: 14px;
+}
+
+.menu {
+    display: block;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    color: #493D70;
+    text-decoration: none;
+}
+
+.menu:hover, .menu.active {
+    background: #D8C8F5;
+    color: #493D70;
+}
+
+.account-title {
+    color: #8276A8;
+    font-size: 12px;
+    letter-spacing: 2.5px;
+    margin-top: 28px;
+    margin-bottom: 12px;
+}
+
+.whoami {
+    padding: 0 16px 12px;
+    color: #62558C;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.whoami b {
+    color: #493D70;
+    font-size: 15px;
+}
+
+.logout {
+    color: #B34A70;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding-top: 20px;
+    border-top: 1px solid #D8C8F5;
+    color: #756B9A;
+    font-size: 13px;
+}
+
+.main {
+    margin-left: 260px;
+    padding: 36px 40px;
+    min-height: 100vh;
+}
+
+.topbar h1 {
+    margin: 0;
+    font-size: 28px;
+    color: #493D70;
+}
+
+.topbar p {
+    margin: 8px 0 24px;
+    color: #8276A8;
+    font-size: 14px;
+}
+
+.card {
+    background: #FFFFFF;
+    border: 1px solid #DED7F3;
+    border-radius: 16px;
+    padding: 22px 24px;
+    margin-bottom: 20px;
+}
+
+.card h2 {
+    margin: 0 0 10px;
+    font-size: 19px;
+    color: #493D70;
+}
+
+.muted {
+    color: #756B9A;
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    background: #FFFFFF;
+}
+
+th, td {
+    text-align: left;
+    padding: 13px 12px;
+    border-bottom: 1px solid #E7E0F5;
+    font-size: 14px;
+    color: #493D70;
+}
+
+th {
+    color: #493D70;
+    background: #E9DDFF;
+}
+
 @media (max-width: 850px) {
   .sidebar { position: relative; width: 100%; height: auto; }
   .main { margin-left: 0; padding: 24px 18px; }
@@ -1099,6 +1652,7 @@ def scraping_page():
 # =========================
 @app.route("/dashboard")
 @login_required
+
 def dashboard():
     show_all = request.args.get("all") == "1"
     if show_all:
@@ -1108,16 +1662,6 @@ def dashboard():
     focused_lower = {b.lower() for b in focused_books}
 
     raw_rows = fetch_raw_scraped_rows()
-    conn = sqlite3.connect(DB_PATH)
-    try:
-        cursor = conn.cursor()
-        cursor.execute(
-            "SELECT COUNT(*), COUNT(DISTINCT book_title), COUNT(DISTINCT user_id)"
-            " FROM scraped_items"
-        )
-        total, unique_books, unique_users = cursor.fetchone()
-    finally:
-        conn.close()
 
     top_genres, top_genres_lower, parsed_genres_per_row = build_genre_ranking(raw_rows)
     year_range_set: set[str] = set()
@@ -1132,15 +1676,41 @@ def dashboard():
         year_bucket = get_five_year_bucket(r[8] or r[7] or "")
         if year_bucket:
             year_range_set.add(year_bucket)
+
         has_other_genre = 1 if any(g.lower() not in top_genres_lower for g in row_genres) else 0
         if has_other_genre:
             has_others = True
+
         rows.append((*r, year_bucket, has_other_genre))
+
+    # Statistik berdasarkan data yang sedang ditampilkan
+    total = len(rows)
+    unique_books = len({r[2] for r in rows if r[2]})
+    unique_users = len({r[1] for r in rows if r[1]})
 
     year_ranges = sorted(
         year_range_set,
         key=lambda b: int(b.split("-")[0]),
         reverse=True,
+    )
+
+    # KPI Statistik
+    ratings = [
+        float(r[10])
+        for r in rows
+        if r[10] is not None and str(r[10]).strip() != ""
+    ]
+
+    avg_rating = round(sum(ratings) / len(ratings), 2) if ratings else 0
+
+    review_lengths = [
+        len(str(r[3] or "").split())
+        for r in rows
+    ]
+
+    avg_review_length = (
+        round(sum(review_lengths) / len(review_lengths), 1)
+        if review_lengths else 0
     )
 
     return render_template_string(
@@ -1149,12 +1719,51 @@ def dashboard():
         total=total,
         unique_books=unique_books,
         unique_users=unique_users,
+        avg_rating=avg_rating,
+        avg_review_length=avg_review_length,
         genres=top_genres,
         has_others=has_others,
         year_ranges=year_ranges,
         focused_books=focused_books,
     )
 
+
+
+@app.route("/export-csv")
+@login_required
+def export_csv_dashboard():
+    import csv
+    import io
+    from flask import make_response
+
+    rows = fetch_raw_scraped_rows()
+    selected_books = session.get("active_scrape_books") or []
+    selected_lower = {b.lower() for b in selected_books}
+
+    if selected_lower:
+        rows = [
+            r for r in rows
+            if (r[2] or "").strip().lower() in selected_lower
+        ]
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+
+    writer.writerow([
+        "ID", "User ID", "Judul Buku",
+        "Deskripsi", "Tanggal Ulasan", "Link Goodreads"
+    ])
+
+    for r in rows:
+        writer.writerow([
+            r[0], r[1], r[2], r[3], r[7], r[9]
+        ])
+
+    response = make_response("\ufeff" + output.getvalue())
+    response.headers["Content-Disposition"] = "attachment; filename=datainsight_ulasan.csv"
+    response.headers["Content-Type"] = "text/csv; charset=utf-8"
+
+    return response
 
 # =========================
 # KATALOG & LOG
@@ -1178,19 +1787,36 @@ def katalog_page():
 last_selected_books: list[str] = []
 
 
+
 @app.route("/scrape", methods=["POST"])
 @login_required
 def trigger_scrape():
     global last_selected_books
-    selected = [s.strip() for s in request.form.getlist("selected_books") if s.strip()]
-    last_selected_books = selected
 
-    if selected:
-        session["active_scrape_books"] = selected
-        flash(f"Scraping selesai untuk {len(selected)} buku terpilih. Menampilkan hasil di dashboard.")
-    else:
+    selected = [
+        s.strip()
+        for s in request.form.getlist("selected_books")
+        if s.strip()
+    ]
+
+    if not selected:
         session.pop("active_scrape_books", None)
-        flash("Menampilkan seluruh data ulasan di dashboard.")
+        flash("Pilih minimal satu buku terlebih dahulu.")
+        return redirect(url_for("scraping_page"))
+
+    try:
+        flash(f"Scraping sedang dijalankan untuk {len(selected)} buku. Mohon tunggu.")
+
+        # Menjalankan scraping hanya untuk buku yang dipilih
+        run_scraper(selected)
+
+        last_selected_books = selected
+        session["active_scrape_books"] = selected
+
+        flash(f"Scraping selesai untuk {len(selected)} buku terpilih.")
+
+    except Exception as e:
+        flash(f"Scraping gagal: {str(e)}")
 
     return redirect(url_for("dashboard"))
 
