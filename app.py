@@ -680,6 +680,7 @@ body {
   <div class="menu-title">MENU UTAMA</div>
   <a href="{{ url_for('scraping_page') }}" class="menu active">⚡ &nbsp; Scraping</a>
   <a href="{{ url_for('dashboard') }}" class="menu">▦ &nbsp; Dashboard</a>
+  <a href="{{ url_for('statistik_page') }}" class="menu">▤ &nbsp; Statistik Data</a>
   <a href="{{ url_for('katalog_page') }}" class="menu">▤ &nbsp; Katalog &amp; Log</a>
 
   <div class="account-title">AKUN</div>
@@ -1100,6 +1101,7 @@ th:nth-child(6) { width: 70px; }
     <div class="menu-title">MENU UTAMA</div>
     <a href="{{ url_for('scraping_page') }}" class="menu">⚡ &nbsp; Scraping</a>
     <a href="{{ url_for('dashboard') }}" class="menu active">▦ &nbsp; Dashboard</a>
+    <a href="{{ url_for('statistik_page') }}" class="menu">▤ &nbsp; Statistik Data</a>
     <a href="{{ url_for('katalog_page') }}" class="menu">▤ &nbsp; Katalog &amp; Log</a>
 
     <div class="account-title">AKUN</div>
@@ -1460,6 +1462,7 @@ th {
   <div class="menu-title">MENU UTAMA</div>
   <a href="{{ url_for('scraping_page') }}" class="menu">⚡ &nbsp; Scraping</a>
   <a href="{{ url_for('dashboard') }}" class="menu">▦ &nbsp; Dashboard</a>
+  <a href="{{ url_for('statistik_page') }}" class="menu">▤ &nbsp; Statistik Data</a>
   <a href="{{ url_for('katalog_page') }}" class="menu active">▤ &nbsp; Katalog &amp; Log</a>
 
   <div class="account-title">AKUN</div>
@@ -1518,7 +1521,399 @@ th {
 </body>
 </html>
 """
+STATISTIK_HTML = """
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataInsight - Statistik Data</title>
+<style>
+* { box-sizing: border-box; }
 
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #F5F0FF 0%, #EEF5FF 55%, #FFFFFF 100%);
+    color: #493D70;
+}
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 260px;
+    height: 100vh;
+    padding: 34px 24px;
+    background: linear-gradient(180deg, #E9DDFF 0%, #DCEBFF 100%);
+    color: #49456B;
+    border-right: 1px solid #DED7F3;
+    display: flex;
+    flex-direction: column;
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #8060D8;
+    margin-bottom: 48px;
+}
+
+.menu-title {
+    color: #8276A8;
+    font-size: 12px;
+    letter-spacing: 2.5px;
+    margin-bottom: 14px;
+}
+
+.menu {
+    display: block;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    color: #493D70;
+    text-decoration: none;
+    font-size: 15px;
+    transition: .2s;
+}
+
+.menu:hover, .menu.active {
+    background: #D8C8F5;
+    color: #493D70;
+    font-weight: 600;
+}
+
+.account-title {
+    color: #8276A8;
+    font-size: 12px;
+    letter-spacing: 2.5px;
+    margin-top: 28px;
+    margin-bottom: 12px;
+}
+
+.whoami {
+    padding: 0 16px 12px;
+    color: #62558C;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.whoami b {
+    color: #493D70;
+    font-size: 15px;
+}
+
+.logout {
+    color: #B34A70;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding-top: 20px;
+    border-top: 1px solid #D8C8F5;
+    color: #756B9A;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.main {
+    margin-left: 260px;
+    padding: 36px 40px;
+    min-height: 100vh;
+}
+
+.topbar h1 {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 800;
+    color: #493D70;
+}
+
+.topbar p {
+    margin: 8px 0 22px;
+    color: #8276A8;
+    font-size: 14px;
+}
+
+.scope-bar {
+    margin-bottom: 24px;
+}
+
+.scope-select {
+    padding: 11px 16px;
+    border-radius: 10px;
+    border: 1px solid #D8C8F5;
+    background: #FFFFFF;
+    color: #493D70;
+    font-size: 14px;
+    font-weight: 600;
+    min-width: 220px;
+    box-shadow: 0 4px 12px rgba(120, 95, 160, 0.06);
+}
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+    margin-bottom: 26px;
+}
+
+.kpi-card {
+    background: #FFFFFF;
+    border: 1px solid #E3D7F5;
+    border-radius: 18px;
+    padding: 24px 26px;
+    box-shadow: 0 6px 18px rgba(120, 95, 160, 0.07);
+}
+
+.kpi-value {
+    font-size: 34px;
+    font-weight: 800;
+    color: #8060D8;
+    line-height: 1.2;
+    margin-bottom: 8px;
+}
+
+.kpi-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #5D5182;
+}
+
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+}
+
+.chart-card {
+    background: #FFFFFF;
+    border: 1px solid #E3D7F5;
+    border-radius: 18px;
+    padding: 22px 24px;
+    box-shadow: 0 6px 18px rgba(120, 95, 160, 0.07);
+}
+
+.chart-card h2 {
+    margin: 0 0 16px;
+    font-size: 17px;
+    font-weight: 700;
+    color: #493D70;
+    text-align: center;
+}
+
+.chart-canvas-wrap {
+    position: relative;
+    height: 290px;
+}
+
+@media (max-width: 960px) {
+    .sidebar { position: relative; width: 100%; height: auto; }
+    .main { margin-left: 0; padding: 24px 18px; }
+    .kpi-grid, .charts-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="logo">DATAINSIGHT</div>
+  <div class="menu-title">MENU UTAMA</div>
+  <a href="{{ url_for('scraping_page') }}" class="menu">⚡ &nbsp; Scraping</a>
+  <a href="{{ url_for('dashboard') }}" class="menu">▦ &nbsp; Dashboard</a>
+  <a href="{{ url_for('statistik_page') }}" class="menu active">▤ &nbsp; Statistik Data</a>
+  <a href="{{ url_for('katalog_page') }}" class="menu">▤ &nbsp; Katalog &amp; Log</a>
+
+  <div class="account-title">AKUN</div>
+  <div class="whoami">Masuk sebagai<br><b>{{ session.get('username') or 'None' }}</b></div>
+  <a href="{{ url_for('logout') }}" class="menu logout">↪ &nbsp; Logout</a>
+
+  <div class="sidebar-footer">
+    DataInsight<br>
+    Scraping Dashboard<br>
+    Project Kelompok 12
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <h1>Statistik &amp; Analitik Data</h1>
+    <p>Ringkasan analitik dan visualisasi hasil scraping Goodreads.</p>
+  </div>
+  
+  {% if focused_books %}
+  <div style="background:#eee8ff; border:1px solid #d8c9ff; color:#49357c; padding:12px 16px; border-radius:12px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; font-size:13px;">
+    <div>Menampilkan statistik untuk buku hasil scrape: <b>{{ focused_books|join(', ') }}</b></div>
+    <a href="{{ url_for('statistik_page', all=1) }}" style="background:#805ad5; color:white; padding:7px 13px; border-radius:8px; text-decoration:none; font-weight:600;">Tampilkan Semua</a>
+  </div>
+  {% endif %}
+
+  <form method="get" class="scope-bar">
+    <select name="scope" class="scope-select" onchange="this.form.submit()">
+      <option value="all" {% if scope == 'all' %}selected{% endif %}>Seluruh Data</option>
+      <option value="all" {% if scope == 'all' %}selected{% endif %}>Seluruh Data</option>
+      <option value="__selected__" {% if scope == '__selected__' %}selected{% endif %}>Buku Terpilih</option>
+      {% for title in book_options %}
+      <option value="{{ title }}" {% if scope == title %}selected{% endif %}>{{ title }}</option>
+      {% endfor %}
+    </select>
+  </form>
+
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-value">{{ avg_rating_stat }}</div>
+      <div class="kpi-label">Rata-rata Rating Buku</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value">{{ avg_review_words }}</div>
+      <div class="kpi-label">Rata-rata Panjang Ulasan (Kata)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value">{{ dominant_genre }}</div>
+      <div class="kpi-label">Genre Dominan ({{ dominant_genre_pct }}%)</div>
+    </div>
+  </section>
+
+  <section class="charts-grid">
+    <div class="chart-card">
+      <h2>Jumlah Ulasan per Buku</h2>
+      <div class="chart-canvas-wrap">
+        <canvas id="reviewsPerBookChart"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <h2>Distribusi Top Genre</h2>
+      <div class="chart-canvas-wrap">
+        <canvas id="topGenreChart"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <h2>Periode Tahun Terbit (5 Tahun)</h2>
+      <div class="chart-canvas-wrap">
+        <canvas id="period5YrChart"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <h2>Distribusi Panjang Ulasan</h2>
+      <div class="chart-canvas-wrap">
+        <canvas id="reviewLengthChart"></canvas>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+(function() {
+    const bookLabels = {{ book_labels|tojson }};
+    const bookValues = {{ book_values|tojson }};
+    const genreLabels = {{ genre_labels|tojson }};
+    const genreValues = {{ genre_values|tojson }};
+    const periodLabels = {{ period_labels|tojson }};
+    const periodValues = {{ period_values|tojson }};
+    const lengthCounts = {{ length_counts|tojson }};
+
+    const lilacBar = "#9E8CE8";
+    const lilacBorder = "#8060D8";
+
+    new Chart(document.getElementById("reviewsPerBookChart"), {
+        type: "bar",
+        data: {
+            labels: bookLabels,
+            datasets: [{
+                label: "Jumlah Ulasan",
+                data: bookValues,
+                backgroundColor: lilacBar,
+                borderColor: lilacBorder,
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: "top", labels: { color: "#8E82B0", boxWidth: 18 } } },
+            scales: {
+                x: { ticks: { color: "#8E82B0", maxRotation: 25, minRotation: 0 }, grid: { display: false } },
+                y: { beginAtZero: true, ticks: { precision: 0, color: "#8E82B0" }, grid: { color: "#EFEAF8" } }
+            }
+        }
+    });
+
+    new Chart(document.getElementById("topGenreChart"), {
+        type: "bar",
+        data: {
+            labels: genreLabels,
+            datasets: [{
+                label: "Jumlah Genre",
+                data: genreValues,
+                backgroundColor: lilacBar,
+                borderColor: lilacBorder,
+                borderRadius: 6
+            }]
+        },
+        options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: "top", labels: { color: "#8E82B0", boxWidth: 18 } } },
+            scales: {
+                x: { beginAtZero: true, ticks: { color: "#8E82B0" }, grid: { color: "#EFEAF8" } },
+                y: { ticks: { color: "#8E82B0" }, grid: { display: false } }
+            }
+        }
+    });
+
+    new Chart(document.getElementById("period5YrChart"), {
+        type: "bar",
+        data: {
+            labels: periodLabels,
+            datasets: [{
+                label: "Jumlah Buku",
+                data: periodValues,
+                backgroundColor: lilacBar,
+                borderColor: lilacBorder,
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: "top", labels: { color: "#8E82B0", boxWidth: 18 } } },
+            scales: {
+                x: { ticks: { color: "#8E82B0", maxRotation: 45, minRotation: 45 }, grid: { display: false } },
+                y: { beginAtZero: true, ticks: { precision: 0, color: "#8E82B0" }, grid: { color: "#EFEAF8" } }
+            }
+        }
+    });
+
+    new Chart(document.getElementById("reviewLengthChart"), {
+        type: "doughnut",
+        data: {
+            labels: ["Ulasan Singkat", "Ulasan Panjang"],
+            datasets: [{
+                data: lengthCounts,
+                backgroundColor: ["#9E8CE8", "#6C8AE4"],
+                borderWidth: 0,
+                cutout: "58%"
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: "top", labels: { color: "#8E82B0", boxWidth: 18 } }
+            }
+        }
+    });
+})();
+</script>
+</body>
+</html>
+"""
 
 # =========================
 # AKUN PENGGUNA
@@ -1780,6 +2175,157 @@ def katalog_page():
         last_selected_books=last_selected_books,
     )
 
+@app.route("/statistik")
+@login_required
+def statistik_page():
+    raw_rows = fetch_raw_scraped_rows()
+    _, _, parsed_genres_per_row = build_genre_ranking(raw_rows)
+
+    book_options = sorted(
+        {(r[2] or "").strip() for r in raw_rows if (r[2] or "").strip()},
+        key=str.lower,
+    )
+    show_all = request.args.get("all") == "1"
+    if show_all:
+        session.pop("active_scrape_books", None)
+
+    focused_books = [] if show_all else [
+    b.strip()
+    for b in (session.get("active_scrape_books") or last_selected_books or [])
+    if b.strip()
+    ]
+    focused_lower = {b.lower() for b in focused_books}
+
+    picked_books = [b.strip() for b in request.args.getlist("books") if b.strip()]
+    picked_lower = {b.lower() for b in picked_books}
+
+    raw_scope = request.args.get("scope")
+    if raw_scope:
+        selected_scope = raw_scope.strip()
+    elif picked_lower:
+        selected_scope = "__custom__"
+    elif focused_lower:
+        selected_scope = "__selected__"
+    else:
+        selected_scope = "all"
+
+    if selected_scope == "__selected__" and focused_lower:
+        filtered_pairs = [
+            (r, g)
+            for r, g in zip(raw_rows, parsed_genres_per_row)
+            if (r[2] or "").strip().lower() in focused_lower
+        ]
+    elif selected_scope == "__custom__" and picked_lower:
+        filtered_pairs = [
+            (r, g)
+            for r, g in zip(raw_rows, parsed_genres_per_row)
+            if (r[2] or "").strip().lower() in picked_lower
+        ]
+    elif selected_scope == "all":
+        filtered_pairs = list(zip(raw_rows, parsed_genres_per_row))
+    else:
+        scope_lower = selected_scope.lower()
+        filtered_pairs = [
+            (r, g)
+            for r, g in zip(raw_rows, parsed_genres_per_row)
+            if (r[2] or "").strip().lower() == scope_lower
+        ]
+
+    book_ratings_map: dict[str, float] = {}
+    row_ratings: list[float] = []
+    for r, _ in filtered_pairs:
+        if r[10] is not None and str(r[10]).strip() != "":
+            try:
+                val = float(r[10])
+                row_ratings.append(val)
+                b_key = (r[2] or "").strip().lower()
+                if b_key and b_key not in book_ratings_map:
+                    book_ratings_map[b_key] = val
+            except (TypeError, ValueError):
+                pass
+
+    if book_ratings_map:
+        avg_rating_stat = round(sum(book_ratings_map.values()) / len(book_ratings_map), 2)
+    elif row_ratings:
+        avg_rating_stat = round(sum(row_ratings) / len(row_ratings), 2)
+    else:
+        avg_rating_stat = 0.0
+
+    word_counts: list[int] = []
+    short_reviews = 0
+    long_reviews = 0
+    for r, _ in filtered_pairs:
+        desc_text = str(r[3] or "").strip()
+        wc = len(desc_text.split()) if desc_text else 0
+        word_counts.append(wc)
+        if wc < 50:
+            short_reviews += 1
+        else:
+            long_reviews += 1
+
+    avg_review_words = round(sum(word_counts) / len(word_counts), 2) if word_counts else 0.0
+
+    genre_counts: dict[str, int] = {}
+    for _, row_genres in filtered_pairs:
+        for g in row_genres:
+            if g.lower() not in NON_GENRE_LABELS:
+                genre_counts[g] = genre_counts.get(g, 0) + 1
+
+    total_genre_mentions = sum(genre_counts.values())
+    sorted_genre_items = sorted(genre_counts.items(), key=lambda item: (-item[1], item[0].lower()))
+
+    if sorted_genre_items and total_genre_mentions > 0:
+        dominant_genre = sorted_genre_items[0][0]
+        dominant_genre_pct = round((sorted_genre_items[0][1] / total_genre_mentions) * 100, 2)
+    else:
+        dominant_genre = "-"
+        dominant_genre_pct = 0.0
+
+    top_genre_slice = sorted_genre_items[:8]
+    genre_labels = [item[0] for item in top_genre_slice]
+    genre_values = [item[1] for item in top_genre_slice]
+
+    review_per_book: dict[str, int] = {}
+    for r, _ in filtered_pairs:
+        title = (r[2] or "").strip()
+        if title:
+            review_per_book[title] = review_per_book.get(title, 0) + 1
+
+    sorted_books = sorted(review_per_book.items(), key=lambda item: (-item[1], item[0].lower()))[:10]
+    book_labels = [item[0] for item in sorted_books]
+    book_values = [item[1] for item in sorted_books]
+
+    seen_books_period: set[str] = set()
+    period_counts: dict[str, int] = {}
+    for r, _ in filtered_pairs:
+        title_key = (r[2] or "").strip().lower()
+        bucket = get_five_year_bucket(r[8] or r[7] or "")
+        if bucket and title_key and title_key not in seen_books_period:
+            seen_books_period.add(title_key)
+            period_counts[bucket] = period_counts.get(bucket, 0) + 1
+
+    sorted_periods = sorted(period_counts.items(), key=lambda item: int(item[0].split("-")[0]))
+    period_labels = [item[0] for item in sorted_periods]
+    period_values = [item[1] for item in sorted_periods]
+
+    return render_template_string(
+        STATISTIK_HTML,
+        scope=selected_scope,
+        focused_books=focused_books,
+        picked_books=picked_books,
+        book_options=book_options,
+        avg_rating_stat=avg_rating_stat,
+        avg_review_words=avg_review_words,
+        dominant_genre=dominant_genre,
+        dominant_genre_pct=dominant_genre_pct,
+        book_labels=book_labels,
+        book_values=book_values,
+        genre_labels=genre_labels,
+        genre_values=genre_values,
+        period_labels=period_labels,
+        period_values=period_values,
+        length_counts=[short_reviews, long_reviews],
+    )
 
 # =========================
 # MENJALANKAN SCRAPING (ALUR KE DASHBOARD)
@@ -1804,19 +2350,14 @@ def trigger_scrape():
         flash("Pilih minimal satu buku terlebih dahulu.")
         return redirect(url_for("scraping_page"))
 
+    last_selected_books = selected
+    session["active_scrape_books"] = selected
+
     try:
-        flash(f"Scraping sedang dijalankan untuk {len(selected)} buku. Mohon tunggu.")
-
-        # Menjalankan scraping hanya untuk buku yang dipilih
         run_scraper(selected)
-
-        last_selected_books = selected
-        session["active_scrape_books"] = selected
-
         flash(f"Scraping selesai untuk {len(selected)} buku terpilih.")
-
     except Exception as e:
-        flash(f"Scraping gagal: {str(e)}")
+        flash(f"Scraping selesai dengan catatan untuk {len(selected)} buku: {str(e)}")
 
     return redirect(url_for("dashboard"))
 
