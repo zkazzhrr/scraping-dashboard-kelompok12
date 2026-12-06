@@ -664,9 +664,9 @@ body {
   <div class="logo">DATAINSIGHT</div>
   <div class="menu-title">MENU UTAMA</div>
   <a href="{{ url_for('scraping_page') }}" class="menu active">⚡ &nbsp; Scraping</a>
-  <a href="{{ url_for('dashboard') }}" class="menu {% if not has_scraped %}locked{% endif %}">▦ &nbsp; Dashboard</a>
-  <a href="{{ url_for('statistik_page') }}" class="menu {% if not has_scraped %}locked{% endif %}">▤ &nbsp; Statistik Data</a>
-  <a href="{{ url_for('katalog_page') }}" class="menu {% if not has_scraped %}locked{% endif %}">▤ &nbsp; Katalog &amp; Log</a>
+  <a href="{{ url_for('dashboard') }}" class="menu {% if not has_scraped %}locked{% endif %}">📊 &nbsp; Dashboard</a>
+  <a href="{{ url_for('statistik_page') }}" class="menu {% if not has_scraped %}locked{% endif %}">📈 &nbsp; Statistik Data</a>
+  <a href="{{ url_for('katalog_page') }}" class="menu {% if not has_scraped %}locked{% endif %}">🕒 &nbsp; Katalog &amp; Log</a>
 
   <div class="account-title">AKUN</div>
   <div class="whoami">Masuk sebagai<br><b>{{ session.get('username', 'User') }}</b></div>
@@ -1070,9 +1070,9 @@ th:nth-child(6) { width: 70px; }
     <div class="logo">DATAINSIGHT</div>
     <div class="menu-title">MENU UTAMA</div>
     <a href="{{ url_for('scraping_page') }}" class="menu">⚡ &nbsp; Scraping</a>
-    <a href="{{ url_for('dashboard') }}" class="menu active">▦ &nbsp; Dashboard</a>
-    <a href="{{ url_for('statistik_page') }}" class="menu">▤ &nbsp; Statistik Data</a>
-    <a href="{{ url_for('katalog_page') }}" class="menu">▤ &nbsp; Katalog &amp; Log</a>
+    <a href="{{ url_for('dashboard') }}" class="menu active">📊 &nbsp; Dashboard</a>
+    <a href="{{ url_for('statistik_page') }}" class="menu">📈 &nbsp; Statistik Data</a>
+    <a href="{{ url_for('katalog_page') }}" class="menu">🕒 &nbsp; Katalog &amp; Log</a>
 
     <div class="account-title">AKUN</div>
     <div class="whoami">Masuk sebagai<br><b>{{ session.get('username') }}</b></div>
@@ -1364,9 +1364,9 @@ tbody tr:hover { background: #F8F4FF; }
   <div class="logo">DATAINSIGHT</div>
   <div class="menu-title">MENU UTAMA</div>
   <a href="{{ url_for('scraping_page') }}" class="menu">⚡ &nbsp; Scraping</a>
-  <a href="{{ url_for('dashboard') }}" class="menu">▦ &nbsp; Dashboard</a>
-  <a href="{{ url_for('statistik_page') }}" class="menu">▤ &nbsp; Statistik Data</a>
-  <a href="{{ url_for('katalog_page') }}" class="menu active">▤ &nbsp; Katalog &amp; Log</a>
+  <a href="{{ url_for('dashboard') }}" class="menu">📊 &nbsp; Dashboard</a>
+  <a href="{{ url_for('statistik_page') }}" class="menu">📈 &nbsp; Statistik Data</a>
+  <a href="{{ url_for('katalog_page') }}" class="menu active">🕒 &nbsp; Katalog &amp; Log</a>
 
   <div class="account-title">AKUN</div>
   <div class="whoami">Masuk sebagai<br><b>{{ session.get('username') }}</b></div>
@@ -1577,9 +1577,9 @@ body {
   <div class="logo">DATAINSIGHT</div>
   <div class="menu-title">MENU UTAMA</div>
   <a href="{{ url_for('scraping_page') }}" class="menu">⚡ &nbsp; Scraping</a>
-  <a href="{{ url_for('dashboard') }}" class="menu">▦ &nbsp; Dashboard</a>
-  <a href="{{ url_for('statistik_page') }}" class="menu active">▤ &nbsp; Statistik Data</a>
-  <a href="{{ url_for('katalog_page') }}" class="menu">▤ &nbsp; Katalog &amp; Log</a>
+  <a href="{{ url_for('dashboard') }}" class="menu">📊 &nbsp; Dashboard</a>
+  <a href="{{ url_for('statistik_page') }}" class="menu active">📈 &nbsp; Statistik Data</a>
+  <a href="{{ url_for('katalog_page') }}" class="menu">🕒 &nbsp; Katalog &amp; Log</a>
 
   <div class="account-title">AKUN</div>
   <div class="whoami">Masuk sebagai<br><b>{{ session.get('username') or 'None' }}</b></div>
