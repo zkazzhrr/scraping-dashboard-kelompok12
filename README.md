@@ -23,6 +23,6 @@ Aplikasi web berbasis **Flask** untuk menyaring katalog buku, menjalankan proses
 
 ## Anggota Kelompok 12
 * Zakia Fitriana Azzahra — 2404010032
-* Refa Julia Pangestika — [NIM]
-* Suci Nurul Hidayah — [NIM]
-* Widya Kezia Syafitri Pardosi 
+* Refa Julia Pangestika — 2504010023 
+* Suci Nurul Hidayah — 2504010007 
+* Widya Kezia Syafitri Pardosi — 2504010008 
