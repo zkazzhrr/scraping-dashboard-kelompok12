@@ -26,3 +26,6 @@ Aplikasi web berbasis **Flask** untuk menyaring katalog buku, menjalankan proses
 * Refa Julia Pangestika — 2504010023 
 * Suci Nurul Hidayah — 2504010007 
 * Widya Kezia Syafitri Pardosi — 2504010008 
+
+Note:
+Good ;)
